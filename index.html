@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emily-Sensei Horarios</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f9f9f9;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        h1 {
+            text-align: center;
+            color: #8B0000;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .clock {
+            font-size: 2em;
+            text-align: center;
+            margin: 20px 0;
+            color: #8B0000;
+        }
+        .timezone {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        .timezone-item {
+            flex-basis: 48%;
+            background-color: #f0f0f0;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+        .timezone-item h3 {
+            margin-top: 0;
+            color: #8B0000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Emily-Sensei Horarios</h1>
+        <div class="clock" id="japan-clock">--:--:--</div>
+        <h2>Hora en Japón (Referencia)</h2>
+        <div class="timezone" id="timezones">
+            <!-- Las horas de Latinoamérica se cargarán aquí -->
+        </div>
+    </div>
+
+    <script>
+        // Países de Latinoamérica y sus diferencias horarias con Japón (UTC+9)
+        const latinoamerica = [
+            { nombre: "México (Ciudad de México)", utc: -6 },
+            { nombre: "Guatemala", utc: -6 },
+            { nombre: "El Salvador", utc: -6 },
+            { nombre: "Honduras", utc: -6 },
+            { nombre: "Nicaragua", utc: -6 },
+            { nombre: "Costa Rica", utc: -6 },
+            { nombre: "Panamá", utc: -5 },
+            { nombre: "Colombia", utc: -5 },
+            { nombre: "Ecuador", utc: -5 },
+            { nombre: "Perú", utc: -5 },
+            { nombre: "Venezuela", utc: -4.5 },
+            { nombre: "Bolivia", utc: -4 },
+            { nombre: "Chile (Santiago)", utc: -4 },
+            { nombre: "Paraguay", utc: -4 },
+            { nombre: "Argentina", utc: -3 },
+            { nombre: "Uruguay", utc: -3 },
+            { nombre: "Brasil (Brasilia)", utc: -3 },
+        ];
+
+        // Función para obtener la hora actual en una zona horaria específica
+        function obtenerHora(utcOffset) {
+            const ahora = new Date();
+            const utc = ahora.getTime() + (ahora.getTimezoneOffset() * 60000);
+            const horaLocal = new Date(utc + (3600000 * utcOffset));
+            return horaLocal.toLocaleTimeString();
+        }
+
+        // Función para actualizar todas las horas
+        function actualizarHoras() {
+            const japanClock = document.getElementById("japan-clock");
+            japanClock.textContent = obtenerHora(9); // UTC+9 para Japón
+
+            const timezonesDiv = document.getElementById("timezones");
+            timezonesDiv.innerHTML = "";
+
+            latinoamerica.forEach(pais => {
+                const horaLocal = obtenerHora(pais.utc);
+                const diferencia = 9 - pais.utc; // Diferencia con Japón
+
+                const item = document.createElement("div");
+                item.className = "timezone-item";
+                item.innerHTML = `
+                    <h3>${pais.nombre}</h3>
+                    <p>Hora actual: ${horaLocal}</p>
+                    <p>Diferencia con Japón: ${diferencia > 0 ? "+" + diferencia : diferencia} horas</p>
+                `;
+                timezonesDiv.appendChild(item);
+            });
+        }
+
+        // Actualizar las horas cada segundo
+        setInterval(actualizarHoras, 1000);
+
+        // Actualizar al cargar la página
+        actualizarHoras();
+    </script>
+</body>
+</html>
